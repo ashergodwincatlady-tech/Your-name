@@ -24,7 +24,7 @@ else:
 
 if st.button('Submit'):
     st.header(title)
-    st.write(content, height=300)
+    st.write(content)
 
 if st.button('Log Out'):
     st.session_state.logged_in = False
