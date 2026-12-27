@@ -5,7 +5,7 @@ Day_of_birth = st.number_input('What day were you born: ', step=1, min_value=1, 
 Name = st.text_input('What is your name: ')
 Surname = st.text_input('What is your surname: ')
 Age = st.number_input('How old are you: ', step=1, min_value=0)
-Write_about_yourself = st.text_area('Write about yourself: ')
+Write_about_yourself = st.text_area('Use this to write about yourself: ')
 if Age >= 18:
     st.write("You can watch R rated movies.")
 elif Age < 17 and Age >= 13:
