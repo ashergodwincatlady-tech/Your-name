@@ -29,11 +29,3 @@ if st.button('Submit'):
 if st.button('Log Out'):
     st.session_state.logged_in = False
     st.rerun()
-
-
-if age >= 18:
-    st.write("You can watch R rated movies.")
-elif age < 17 and age >= 13:
-    st.write("You can watch PG-13 movies.")
-else:
-    st.write("You can watch G rated movies.")
