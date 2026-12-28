@@ -35,6 +35,7 @@ if st.session_state.add_section:
     section_content = st.text_area('Enter section content: ')
 
     if st.button('Add Section'):
+        st.session_state.add_section = True
         st.subheader(section_title)
         st.write(section_content)
         
