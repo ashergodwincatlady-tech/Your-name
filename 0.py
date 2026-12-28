@@ -26,9 +26,6 @@ if st.button('Submit'):
     st.header(title)
     st.write(content)
 
-if st.button('Log Out'):
-    st.session_state.logged_in = False
-    st.rerun()
 
 if 'add_section' not in st.session_state:
     st.session_state.add_section = False
@@ -38,8 +35,13 @@ if 'add_section' in st.session_state:
         st.session_state.add_section = True
 
 if st.session_state.add_section:
-    title = st.text_input('Give your creation a title: ')
-    content = st.text_area('create your creation: ')
-    st.header(title)
-    st.write(content)
+    section_title = st.text_input('Enter section title: ')
+    section_content = st.text_area('Enter section content: ')
+    
+    if st.button('Submit Section'):
+        st.subheader(section_title)
+        st.write(section_content)
 
+if st.button('Log Out'):
+    st.session_state.logged_in = False
+    st.rerun()
