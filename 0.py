@@ -32,7 +32,7 @@ else:
 
     st.title('Welcome, ' + st.session_state.name + '!')
 
-     current_time = datetime.now()
+    current_time = dt.now()
     st.write("Current time:", current_time.strftime("%I:%M %p"))
 
     title = st.text_input('Give your creation a title: ')
