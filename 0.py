@@ -37,7 +37,14 @@ if 'add_section' in st.session_state:
 if st.session_state.add_section:
     section_title = st.text_input('Enter section title: ')
     section_content = st.text_area('Enter section content: ')
-    
+
+    if st.button('Add Section'):
+        st.subheader(section_title)
+        st.write(section_content)
+        
+    if st.button('Cancel Section'):
+        st.session_state.add_section = False
+
     if st.button('Submit Section'):
         st.subheader(section_title)
         st.write(section_content)
