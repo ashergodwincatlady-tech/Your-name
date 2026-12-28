@@ -47,11 +47,6 @@ for i in range(st.session_state.add_section):
         key='content' + str(i)
     )
 
-
-if st.button('Log Out'):
-    st.session_state.logged_in = False
-    st.rerun()
-
 if st.button('Cancel'):
     if st.session_state.add_section > 0:
         st.session_state.add_section -= 1
@@ -63,3 +58,7 @@ if st.button('submit'):
             section_content = st.session_state.get('content' + str(i), '')
             st.header(section_title)
             st.write(section_content)
+
+if st.button('Log Out'):
+    st.session_state.logged_in = False
+    st.rerun()
