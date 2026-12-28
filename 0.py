@@ -29,3 +29,15 @@ if st.button('Submit'):
 if st.button('Log Out'):
     st.session_state.logged_in = False
     st.rerun()
+
+if 'add_section' not in st.session_state:
+    st.session_state.add_section = False
+
+if 'add_section' in st.session_state:
+    if st.button('add section'):
+        st.session_state.add_section = True
+
+if st.session_state.add_section:
+    st.header(title)
+    st.write(content)
+    
