@@ -38,6 +38,8 @@ if 'add_section' in st.session_state:
         st.session_state.add_section = True
 
 if st.session_state.add_section:
+    title = st.text_input('Give your creation a title: ')
+    content = st.text_area('create your creation: ')
     st.header(title)
     st.write(content)
-    
+
