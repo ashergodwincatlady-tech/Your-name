@@ -26,10 +26,6 @@ if st.button('Submit'):
     st.header(title)
     st.write(content)
 
-
-if 'add_section' not in st.session_state:
-    st.session_state.add_section = False
-
 if 'add_section' in st.session_state:
     if st.button('add section'):
         st.session_state.add_section = True
