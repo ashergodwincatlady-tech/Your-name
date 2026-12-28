@@ -1,4 +1,5 @@
 import streamlit as st
+import datetime as dt
 
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
@@ -30,6 +31,7 @@ if not st.session_state.logged_in:
 else:
 
     st.title('Welcome, ' + st.session_state.name + '!')
+    dt.now()
 
     title = st.text_input('Give your creation a title: ')
     content = st.text_area('Create your creation: ')
