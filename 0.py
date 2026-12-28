@@ -26,26 +26,29 @@ if st.button('Submit'):
     st.header(title)
     st.write(content)
 
-if 'add_section' in st.session_state:
-    if st.button('add section'):
-        st.session_state.add_section = True
+if 'add_section' not in st.session_state:
+    st.session_state.add_section = 0
 
-if st.session_state.add_section:
-    section_title = st.text_input('Enter section title: ')
-    section_content = st.text_area('Enter section content: ')
+if st.button('Add Section'):
+    st.session_state.add_section += 1
 
-    if st.button('Add Section'):
-        st.session_state.add_section = True
-        st.subheader(section_title)
-        st.write(section_content)
-        
-    if st.button('Cancel Section'):
-        st.session_state.add_section = False
+if st.button('Cancel'):
+    if st.session_state.add_section > 0:
+        st.session_state.add_section -= 1
 
-    if st.button('Submit Section'):
-        st.subheader(section_title)
-        st.write(section_content)
+for i in range(st.session_state.add_section):
 
+    st.subheader('Section ' + str(i + 1))
+
+    section_title = st.text_input(
+        'Enter section title:',
+        key='title' + str(i)
+    )
+
+    section_content = st.text_area(
+        'Enter section content:',
+        key='content' + str(i)
+    )
 if st.button('Log Out'):
     st.session_state.logged_in = False
     st.rerun()
