@@ -3,62 +3,81 @@ import streamlit as st
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 
-if not st.session_state.logged_in:
-    st.title('Login Page')
-    name = st.text_input('Enter your name: ')
-    age = st.number_input('Enter your age: ', min_value=0)
-    when_you_were_born = st.number_input('Enter when you were born: ', min_value=1900, max_value=2024)
-    
-    if st.button('Log In'):
-       if name:
-        st.session_state.name = name
-        st.session_state.logged_in = True
-        st.rerun()
-    else:
-        st.warning('Please enter your name to log in.')
-
-else:
-    st.title('Welcome, ' + st.session_state.name + '!')
-    title = st.text_input('Give your creation a title: ')
-    content = st.text_area('create your creation: ')
-
-if st.button('Submit'):
-    st.header(title)
-    st.write(content)
-
 if 'add_section' not in st.session_state:
     st.session_state.add_section = 0
 
-if st.button('Add Section'):
-    st.session_state.add_section += 1
+if not st.session_state.logged_in:
 
+    st.title('Login Page')
 
-for i in range(st.session_state.add_section):
+    name = st.text_input('Enter your name: ')
+    age = st.number_input('Enter your age: ', min_value=0)
 
-    st.subheader('Section ' + str(i + 1))
-
-    section_title = st.text_input(
-        'Enter section title:',
-        key='title' + str(i)
+    when_you_were_born = st.number_input(
+        'Enter when you were born: ',
+        min_value=1900,
+        max_value=2026
     )
 
-    section_content = st.text_area(
-        'Enter section content:',
-        key='content' + str(i)
-    )
+    if st.button('Log In'):
+        if name:
+            st.session_state.name = name
+            st.session_state.logged_in = True
+            st.rerun()
+        else:
+            st.warning('Please enter your name to log in.')
 
-if st.button('Cancel'):
-    if st.session_state.add_section > 0:
-        st.session_state.add_section -= 1
+else:
 
-if st.button('submit'):
-    if st.session_state.add_section > 0:
+    st.title('Welcome, ' + st.session_state.name + '!')
+
+    title = st.text_input('Give your creation a title: ')
+    content = st.text_area('Create your creation: ')
+
+    # Add a section
+    if st.button('Add Section'):
+        st.session_state.add_section += 1
+
+    # Remove the last section
+    if st.button('Cancel'):
+        if st.session_state.add_section > 0:
+            st.session_state.add_section -= 1
+
+    # Create additional sections
+    for i in range(st.session_state.add_section):
+
+        st.subheader('Section ' + str(i + 1))
+
+        section_title = st.text_input(
+            'Enter section title:',
+            key='title' + str(i)
+        )
+
+        section_content = st.text_area(
+            'Enter section content:',
+            key='content' + str(i)
+        )
+
+    # Submit the entire creation
+    if st.button('Submit'):
+
+        st.header(title)
+        st.write(content)
+
         for i in range(st.session_state.add_section):
-            section_title = st.session_state.get('title' + str(i), '')
-            section_content = st.session_state.get('content' + str(i), '')
-            st.header(section_title)
+
+            section_title = st.session_state.get(
+                'title' + str(i), ''
+            )
+
+            section_content = st.session_state.get(
+                'content' + str(i), ''
+            )
+
+            st.subheader(section_title)
             st.write(section_content)
 
-if st.button('Log Out'):
-    st.session_state.logged_in = False
-    st.rerun()
+    # Log out
+    if st.button('Log Out'):
+        st.session_state.clear()
+        st.rerun()
