@@ -1,5 +1,8 @@
+
 import streamlit as st
 from datetime import datetime as dt
+import json
+import os
 
 if "logged_in" not in st.session_state:
 
@@ -9,7 +12,7 @@ if "logged_in" not in st.session_state:
 
     else:
         st.session_state.logged_in = False
-        
+
 if 'add_section' not in st.session_state:
     st.session_state.add_section = 0
 
@@ -48,8 +51,29 @@ else:
 
     clock()
 
-    title = st.text_input('Give your creation a title: ')
-    content = st.text_area('Create your creation: ')
+
+    saved_title = ""
+    saved_content = ""
+
+    if os.path.exists("writing.json"):
+
+        with open("writing.json", "r") as file:
+            document = json.load(file)
+
+            saved_title = document["title"]
+            saved_content = document["content"]
+
+    title = st.text_input(
+        'Give your creation a title: ',
+        value=saved_title,
+        key="main_title"
+    )
+
+    content = st.text_area(
+        'Create your creation: ',
+        value=saved_content,
+        key="main_content"
+    )
 
     if st.button('Add Section'):
         st.session_state.add_section += 1
@@ -72,6 +96,19 @@ else:
             key='content' + str(i)
         )
 
+
+    if st.button('Save'):
+
+        document = {
+            "title": title,
+            "content": content
+        }
+
+        with open("writing.json", "w") as file:
+            json.dump(document, file)
+
+        st.success("Your writing has been saved!")
+
     if st.button('Submit'):
 
         st.header(title)
@@ -89,7 +126,7 @@ else:
 
             st.subheader(section_title)
             st.write(section_content)
-    
+
     if st.button('Log Out'):
         st.query_params.clear()
         st.session_state.clear()
