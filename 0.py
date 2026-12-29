@@ -1,76 +1,176 @@
-
 import streamlit as st
 from datetime import datetime as dt
 import json
 import os
+import bcrypt
+import threading
+
+
+@st.cache_resource
+def get_users_lock():
+    return threading.Lock()
+
+
+def load_users():
+
+    if os.path.exists("users.json"):
+
+        with open("users.json", "r", encoding="utf-8") as file:
+            return json.load(file)
+
+    return {}
+
+
+def save_users(users):
+
+    with open("users.json", "w", encoding="utf-8") as file:
+        json.dump(users, file, indent=4)
+
 
 if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
 
-    if "name" in st.query_params:
-        st.session_state.name = st.query_params["name"]
-        st.session_state.logged_in = True
-
-    else:
-        st.session_state.logged_in = False
-
-if 'add_section' not in st.session_state:
+if "add_section" not in st.session_state:
     st.session_state.add_section = 0
 
+
+if "name" in st.query_params:
+    del st.query_params["name"]
 
 
 if not st.session_state.logged_in:
 
-    st.title('Login Page')
+    st.title("Your Name")
 
-    name = st.text_input('Enter your name: ')
-    age = st.number_input('Enter your age: ', min_value=0)
-
-    when_you_were_born = st.number_input(
-        'Enter when you were born: ',
-        min_value=1900,
-        max_value=2026
+    option = st.radio(
+        "Choose an option:",
+        ["Log In", "Register"],
+        horizontal=True
     )
 
-    if st.button('Log In'):
-        if any(character.isalnum() for character in name):
-            st.session_state.name = name.strip()
-            st.session_state.logged_in = True
 
-            st.query_params["name"] = name.strip()
+    if option == "Register":
 
-            st.rerun()
-        else:
-            st.warning('Please enter a valid name to log in.')
+        st.header("Create an Account")
 
+        username = st.text_input("Create a username:")
+
+        password = st.text_input(
+            "Create a password:",
+            type="password"
+        )
+
+        confirm_password = st.text_input(
+            "Confirm your password:",
+            type="password"
+        )
+
+        if st.button("Register"):
+
+            username = username.strip().upper()
+
+            if not username.isalnum():
+                st.warning("Use only letters and numbers.")
+
+            elif len(username) > 50:
+                st.warning("Username is too long.")
+
+            elif len(password) < 8:
+                st.warning(
+                    "Password must contain at least 8 characters."
+                )
+
+            elif len(password.encode()) > 72:
+                st.warning("Password is too long.")
+
+            elif password != confirm_password:
+                st.warning("Passwords do not match.")
+
+            else:
+
+                with get_users_lock():
+
+                    users = load_users()
+
+                    if username in users:
+                        st.warning("Username already exists.")
+
+                    else:
+
+                        hashed_password = bcrypt.hashpw(
+                            password.encode(),
+                            bcrypt.gensalt()
+                        )
+
+                        users[username] = hashed_password.decode()
+
+                        save_users(users)
+
+                        st.success(
+                            "Account created! You can now log in."
+                        )
+
+
+    elif option == "Log In":
+
+        st.header("Login Page")
+
+        username = st.text_input("Enter your username:")
+
+        password = st.text_input(
+            "Enter your password:",
+            type="password"
+        )
+
+        if st.button("Log In"):
+
+            username = username.strip().upper()
+
+            with get_users_lock():
+                users = load_users()
+
+            if username in users and len(password.encode()) <= 72:
+
+                if bcrypt.checkpw(
+                    password.encode(),
+                    users[username].encode()
+                ):
+
+                    st.session_state.name = username
+                    st.session_state.logged_in = True
+
+                    st.rerun()
+
+                else:
+                    st.error("Invalid username or password.")
+
+            else:
+                st.error("Invalid username or password.")
 
 
 else:
 
-    st.title('Welcome, ' + st.session_state.name + '!')
+    st.title(
+        "Welcome, " + st.session_state.name + "!"
+    )
 
 
     @st.fragment(run_every=1)
     def clock():
+
         current_time = dt.now()
-        st.write("Current time:", current_time.strftime("%I:%M:%S %p"))
+
+        st.write(
+            "Current time:",
+            current_time.strftime("%I:%M:%S %p")
+        )
 
     clock()
 
 
     os.makedirs("documents", exist_ok=True)
 
-    username = st.session_state.name.lower().strip()
-
-    username = "".join(
-        character for character in username
-        if character.isalnum()
-    )
-
-    if not username:
-        st.warning("Invalid username. Please log in again.")
-        st.query_params.clear()
-        st.session_state.clear()
-        st.rerun()
+    username = st.session_state.name
 
     filename = "documents/" + username + ".json"
 
@@ -92,67 +192,73 @@ else:
 
         st.session_state.main_title = saved_title
         st.session_state.main_content = saved_content
-
         st.session_state.add_section = len(saved_sections)
 
         for i in range(len(saved_sections)):
 
-            st.session_state['title' + str(i)] = saved_sections[i]["title"]
+            st.session_state["title" + str(i)] = (
+                saved_sections[i]["title"]
+            )
 
-            st.session_state['content' + str(i)] = saved_sections[i]["content"]
+            st.session_state["content" + str(i)] = (
+                saved_sections[i]["content"]
+            )
 
         st.session_state.document_loaded = True
 
 
     title = st.text_input(
-        'Give your creation a title: ',
+        "Give your creation a title:",
         key="main_title"
     )
 
     content = st.text_area(
-        'Create your creation: ',
+        "Create your creation:",
         key="main_content"
     )
 
 
-    if st.button('Add Section'):
+    if st.button("Add Section"):
         st.session_state.add_section += 1
 
 
-    if st.button('Cancel'):
+    if st.button("Cancel"):
+
         if st.session_state.add_section > 0:
             st.session_state.add_section -= 1
 
 
     for i in range(st.session_state.add_section):
 
-        st.subheader('Section ' + str(i + 1))
+        st.subheader("Section " + str(i + 1))
 
         section_title = st.text_input(
-            'Enter section title:',
-            key='title' + str(i)
+            "Enter section title:",
+            key="title" + str(i)
         )
 
         section_content = st.text_area(
-            'Enter section content:',
-            key='content' + str(i)
+            "Enter section content:",
+            key="content" + str(i)
         )
 
 
-    if st.button('Save'):
+    if st.button("Save"):
 
         sections = []
 
         for i in range(st.session_state.add_section):
 
             section = {
+
                 "title": st.session_state.get(
-                    'title' + str(i), ''
+                    "title" + str(i), ""
                 ),
 
                 "content": st.session_state.get(
-                    'content' + str(i), ''
+                    "content" + str(i), ""
                 )
+
             }
 
             sections.append(section)
@@ -169,7 +275,7 @@ else:
         st.success("Your writing has been saved!")
 
 
-    if st.button('Submit'):
+    if st.button("Submit"):
 
         st.header(title)
         st.write(content)
@@ -177,18 +283,19 @@ else:
         for i in range(st.session_state.add_section):
 
             section_title = st.session_state.get(
-                'title' + str(i), ''
+                "title" + str(i), ""
             )
 
             section_content = st.session_state.get(
-                'content' + str(i), ''
+                "content" + str(i), ""
             )
 
             st.subheader(section_title)
             st.write(section_content)
 
 
-    if st.button('Log Out'):
+    if st.button("Log Out"):
+
         st.query_params.clear()
         st.session_state.clear()
         st.rerun()
