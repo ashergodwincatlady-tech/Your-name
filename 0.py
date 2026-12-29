@@ -40,7 +40,7 @@ if "name" in st.query_params:
 
 if not st.session_state.logged_in:
 
-    st.title("Your Name")
+    st.title("PYNOTE")
 
     option = st.radio(
         "Choose an option:",
@@ -217,11 +217,17 @@ else:
         key="main_content"
     )
 
+    option = st.radio(
+                "Your buttons:",
+                ["Add Section", "Cancel", "Save", "Submit"],
+                 horizontal=True
+                )
+
 
     if st.button("Add Section"):
         st.session_state.add_section += 1
-
-
+        
+        
     if st.button("Cancel"):
 
         if st.session_state.add_section > 0:
