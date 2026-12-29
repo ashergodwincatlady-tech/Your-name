@@ -1,3 +1,4 @@
+
 import streamlit as st
 from datetime import datetime as dt
 import json
@@ -16,6 +17,7 @@ if 'add_section' not in st.session_state:
     st.session_state.add_section = 0
 
 
+
 if not st.session_state.logged_in:
 
     st.title('Login Page')
@@ -30,15 +32,16 @@ if not st.session_state.logged_in:
     )
 
     if st.button('Log In'):
-        if name:
-            st.session_state.name = name
+        if any(character.isalnum() for character in name):
+            st.session_state.name = name.strip()
             st.session_state.logged_in = True
 
-            st.query_params["name"] = name
+            st.query_params["name"] = name.strip()
 
             st.rerun()
         else:
-            st.warning('Please enter your name to log in.')
+            st.warning('Please enter a valid name to log in.')
+
 
 
 else:
@@ -54,6 +57,26 @@ else:
 
     clock()
 
+    # Create a separate document for each username
+
+    os.makedirs("documents", exist_ok=True)
+
+    username = st.session_state.name.lower().strip()
+
+    username = "".join(
+        character for character in username
+        if character.isalnum()
+    )
+
+    if not username:
+        st.warning("Invalid username. Please log in again.")
+        st.query_params.clear()
+        st.session_state.clear()
+        st.rerun()
+
+    filename = "documents/" + username + ".json"
+
+    # Load saved writing
 
     saved_title = ""
     saved_content = ""
@@ -61,9 +84,9 @@ else:
 
     if "document_loaded" not in st.session_state:
 
-        if os.path.exists("writing.json"):
+        if os.path.exists(filename):
 
-            with open("writing.json", "r", encoding="utf-8") as file:
+            with open(filename, "r", encoding="utf-8") as file:
                 document = json.load(file)
 
             saved_title = document.get("title", "")
@@ -83,6 +106,7 @@ else:
 
         st.session_state.document_loaded = True
 
+    # Main writing area
 
     title = st.text_input(
         'Give your creation a title: ',
@@ -145,12 +169,11 @@ else:
             "sections": sections
         }
 
-        with open("writing.json", "w", encoding="utf-8") as file:
+        with open(filename, "w", encoding="utf-8") as file:
             json.dump(document, file, indent=4)
 
         st.success("Your writing has been saved!")
 
-    # Submit writing
 
     if st.button('Submit'):
 
