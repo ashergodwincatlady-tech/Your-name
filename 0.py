@@ -1,4 +1,3 @@
-
 import streamlit as st
 from datetime import datetime as dt
 import json
@@ -15,6 +14,7 @@ if "logged_in" not in st.session_state:
 
 if 'add_section' not in st.session_state:
     st.session_state.add_section = 0
+
 
 if not st.session_state.logged_in:
 
@@ -40,9 +40,12 @@ if not st.session_state.logged_in:
         else:
             st.warning('Please enter your name to log in.')
 
+
 else:
 
     st.title('Welcome, ' + st.session_state.name + '!')
+
+    # Live clock
 
     @st.fragment(run_every=1)
     def clock():
@@ -54,33 +57,54 @@ else:
 
     saved_title = ""
     saved_content = ""
+    saved_sections = []
 
-    if os.path.exists("writing.json"):
+    if "document_loaded" not in st.session_state:
 
-        with open("writing.json", "r") as file:
-            document = json.load(file)
+        if os.path.exists("writing.json"):
 
-            saved_title = document["title"]
-            saved_content = document["content"]
+            with open("writing.json", "r", encoding="utf-8") as file:
+                document = json.load(file)
+
+            saved_title = document.get("title", "")
+            saved_content = document.get("content", "")
+            saved_sections = document.get("sections", [])
+
+        st.session_state.main_title = saved_title
+        st.session_state.main_content = saved_content
+
+        st.session_state.add_section = len(saved_sections)
+
+        for i in range(len(saved_sections)):
+
+            st.session_state['title' + str(i)] = saved_sections[i]["title"]
+
+            st.session_state['content' + str(i)] = saved_sections[i]["content"]
+
+        st.session_state.document_loaded = True
+
 
     title = st.text_input(
         'Give your creation a title: ',
-        value=saved_title,
         key="main_title"
     )
 
     content = st.text_area(
         'Create your creation: ',
-        value=saved_content,
         key="main_content"
     )
+
 
     if st.button('Add Section'):
         st.session_state.add_section += 1
 
+    # Remove section
+
     if st.button('Cancel'):
         if st.session_state.add_section > 0:
             st.session_state.add_section -= 1
+
+    # Display additional sections
 
     for i in range(st.session_state.add_section):
 
@@ -99,15 +123,34 @@ else:
 
     if st.button('Save'):
 
+        sections = []
+
+        for i in range(st.session_state.add_section):
+
+            section = {
+                "title": st.session_state.get(
+                    'title' + str(i), ''
+                ),
+
+                "content": st.session_state.get(
+                    'content' + str(i), ''
+                )
+            }
+
+            sections.append(section)
+
         document = {
             "title": title,
-            "content": content
+            "content": content,
+            "sections": sections
         }
 
-        with open("writing.json", "w") as file:
-            json.dump(document, file)
+        with open("writing.json", "w", encoding="utf-8") as file:
+            json.dump(document, file, indent=4)
 
         st.success("Your writing has been saved!")
+
+    # Submit writing
 
     if st.button('Submit'):
 
@@ -126,6 +169,7 @@ else:
 
             st.subheader(section_title)
             st.write(section_content)
+
 
     if st.button('Log Out'):
         st.query_params.clear()
