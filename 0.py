@@ -41,9 +41,15 @@ else:
 
     st.title('Welcome, ' + st.session_state.name + '!')
 
-    current_time = dt.now()
-    st.write("Current time:", current_time.strftime("%I:%M %p"))
+    @st.fragment(run_every=1)
+    def clock():
+        current_time = dt.now()
+        st.write("Current time:", current_time.strftime("%I:%M:%S %p"))
 
+    clock()
+
+    title = st.text_input('Give your creation a title: ')
+    content = st.text_area('Create your creation: ')
     title = st.text_input('Give your creation a title: ')
     content = st.text_area('Create your creation: ')
 
