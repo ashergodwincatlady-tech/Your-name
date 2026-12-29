@@ -217,18 +217,19 @@ else:
         key="main_content"
     )
 
-    option = st.radio(
-                "Your buttons:",
-                ["Add Section", "Cancel", "Save", "Submit"],
-                 horizontal=True
-                )
+    col1, col2, col3, col4 = st.columns(4)
+
+    add_button = col1.button("Add Section")
+    cancel_button = col2.button("Cancel")
+    save_button = col3.button("Save")
+    submit_button = col4.button("Submit")
 
 
-    if st.button("Add Section"):
+    if add_button:
         st.session_state.add_section += 1
         
         
-    if st.button("Cancel"):
+    if cancel_button:
 
         if st.session_state.add_section > 0:
             st.session_state.add_section -= 1
@@ -249,7 +250,7 @@ else:
         )
 
 
-    if st.button("Save"):
+    if save_button:
 
         sections = []
 
@@ -281,8 +282,7 @@ else:
         st.success("Your writing has been saved!")
 
 
-    if st.button("Submit"):
-
+    if submit_button:
         st.header(title)
         st.write(content)
 
