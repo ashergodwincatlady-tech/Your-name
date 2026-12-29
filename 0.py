@@ -2,8 +2,14 @@ import streamlit as st
 from datetime import datetime as dt
 
 if "logged_in" not in st.session_state:
-    st.session_state.logged_in = False
 
+    if "name" in st.query_params:
+        st.session_state.name = st.query_params["name"]
+        st.session_state.logged_in = True
+
+    else:
+        st.session_state.logged_in = False
+        
 if 'add_section' not in st.session_state:
     st.session_state.add_section = 0
 
