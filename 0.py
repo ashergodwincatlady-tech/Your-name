@@ -50,8 +50,6 @@ else:
 
     title = st.text_input('Give your creation a title: ')
     content = st.text_area('Create your creation: ')
-    title = st.text_input('Give your creation a title: ')
-    content = st.text_area('Create your creation: ')
 
     if st.button('Add Section'):
         st.session_state.add_section += 1
