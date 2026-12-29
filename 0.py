@@ -24,6 +24,9 @@ if not st.session_state.logged_in:
         if name:
             st.session_state.name = name
             st.session_state.logged_in = True
+
+            st.query_params["name"] = name
+
             st.rerun()
         else:
             st.warning('Please enter your name to log in.')
@@ -38,16 +41,13 @@ else:
     title = st.text_input('Give your creation a title: ')
     content = st.text_area('Create your creation: ')
 
-    # Add a section
     if st.button('Add Section'):
         st.session_state.add_section += 1
 
-    # Remove the last section
     if st.button('Cancel'):
         if st.session_state.add_section > 0:
             st.session_state.add_section -= 1
 
-    # Create additional sections
     for i in range(st.session_state.add_section):
 
         st.subheader('Section ' + str(i + 1))
@@ -62,7 +62,6 @@ else:
             key='content' + str(i)
         )
 
-    # Submit the entire creation
     if st.button('Submit'):
 
         st.header(title)
@@ -80,8 +79,8 @@ else:
 
             st.subheader(section_title)
             st.write(section_content)
-
-    # Log out
+    
     if st.button('Log Out'):
+        st.query_params.clear()
         st.session_state.clear()
         st.rerun()
