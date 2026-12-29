@@ -39,7 +39,7 @@ pip install streamlit
 Run the application using:
 
 ```bash
-streamlit run app.py
+streamlit run 0.py
 ```
 
 Replace `app.py` with your actual Python filename if it is different.
