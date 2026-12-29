@@ -48,7 +48,6 @@ else:
 
     st.title('Welcome, ' + st.session_state.name + '!')
 
-    # Live clock
 
     @st.fragment(run_every=1)
     def clock():
@@ -57,7 +56,6 @@ else:
 
     clock()
 
-    # Create a separate document for each username
 
     os.makedirs("documents", exist_ok=True)
 
@@ -76,7 +74,6 @@ else:
 
     filename = "documents/" + username + ".json"
 
-    # Load saved writing
 
     saved_title = ""
     saved_content = ""
@@ -106,7 +103,6 @@ else:
 
         st.session_state.document_loaded = True
 
-    # Main writing area
 
     title = st.text_input(
         'Give your creation a title: ',
@@ -122,13 +118,11 @@ else:
     if st.button('Add Section'):
         st.session_state.add_section += 1
 
-    # Remove section
 
     if st.button('Cancel'):
         if st.session_state.add_section > 0:
             st.session_state.add_section -= 1
 
-    # Display additional sections
 
     for i in range(st.session_state.add_section):
 
