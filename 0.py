@@ -48,7 +48,6 @@ def save_json(filename, data):
             ensure_ascii=False
         )
 
-    # Replace the original file
     os.replace(temporary_filename, filename)
 
 
@@ -126,7 +125,6 @@ def get_plain_text(content):
         "html.parser"
     )
 
-    # Preserve line breaks between paragraphs
     for element in soup.find_all("br"):
         element.replace_with("\n")
 
@@ -362,7 +360,6 @@ else:
     filename = "documents/" + username + ".json"
 
 
-    # LOAD SAVED DOCUMENT
 
     if "document_loaded" not in st.session_state:
 
@@ -443,8 +440,6 @@ else:
         st.session_state.main_content
     )
 
-
-
     word_count, character_count = count_text(content)
 
     word_col, char_col = st.columns(2)
@@ -453,8 +448,6 @@ else:
 
     char_col.metric("Characters", character_count)
 
-
-    
     col1, col2, col3, col4 = st.columns(4)
 
     add_button = col1.button("Add Section")
@@ -464,9 +457,6 @@ else:
     save_button = col3.button("Save")
 
     submit_button = col4.button("Submit")
-
-
-    # ADD SECTION
 
     if add_button:
 
@@ -488,8 +478,6 @@ else:
             st.session_state.saved_sections.pop()
 
             st.session_state.add_section -= 1
-
-            # Remove the cancelled section's old state
 
             keys = [
                 "title" + str(index),
@@ -626,7 +614,6 @@ else:
             )
 
 
-    # DISPLAY LAST SAVED TIME
 
     if (
         st.session_state.last_saved
