@@ -15,7 +15,7 @@ import tempfile
 
 st.set_page_config(
     page_title="PYNOTE",
-    page_icon="logo.png",
+    page_icon="logo.png.png",
     layout="centered"
 )
 
