@@ -3,3 +3,4 @@ bcrypt
 streamlit-quill
 beautifulsoup4
 bleach
+tinycss2
