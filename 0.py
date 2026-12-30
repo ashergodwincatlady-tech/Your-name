@@ -1,3 +1,4 @@
+
 import streamlit as st
 from datetime import datetime as dt
 import json
@@ -5,11 +6,9 @@ import os
 import bcrypt
 import threading
 
-
 @st.cache_resource
 def get_users_lock():
     return threading.Lock()
-
 
 def load_users():
 
@@ -20,12 +19,10 @@ def load_users():
 
     return {}
 
-
 def save_users(users):
 
     with open("users.json", "w", encoding="utf-8") as file:
         json.dump(users, file, indent=4)
-
 
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
@@ -33,10 +30,8 @@ if "logged_in" not in st.session_state:
 if "add_section" not in st.session_state:
     st.session_state.add_section = 0
 
-
 if "name" in st.query_params:
     del st.query_params["name"]
-
 
 if not st.session_state.logged_in:
 
@@ -47,7 +42,6 @@ if not st.session_state.logged_in:
         ["Log In", "Register"],
         horizontal=True
     )
-
 
     if option == "Register":
 
@@ -110,7 +104,6 @@ if not st.session_state.logged_in:
                             "Account created! You can now log in."
                         )
 
-
     elif option == "Log In":
 
         st.header("Login Page")
@@ -147,13 +140,11 @@ if not st.session_state.logged_in:
             else:
                 st.error("Invalid username or password.")
 
-
 else:
 
     st.title(
         "Welcome, " + st.session_state.name + "!"
     )
-
 
     @st.fragment(run_every=1)
     def clock():
@@ -167,13 +158,11 @@ else:
 
     clock()
 
-
     os.makedirs("documents", exist_ok=True)
 
     username = st.session_state.name
 
     filename = "documents/" + username + ".json"
-
 
     saved_title = ""
     saved_content = ""
@@ -206,16 +195,25 @@ else:
 
         st.session_state.document_loaded = True
 
-
     title = st.text_input(
-        "Give your creation a title:",
+        "Give your notes a title:",
         key="main_title"
     )
 
     content = st.text_area(
-        "Create your creation:",
+        "Your notes:",
         key="main_content"
     )
+
+
+    word_count = len(content.split())
+    character_count = len(content)
+
+    word_col, char_col = st.columns(2)
+
+    word_col.metric("Words", word_count)
+    char_col.metric("Characters", character_count)
+
 
     col1, col2, col3, col4 = st.columns(4)
 
@@ -224,11 +222,9 @@ else:
     save_button = col3.button("Save")
     submit_button = col4.button("Submit")
 
-
     if add_button:
         st.session_state.add_section += 1
-        
-        
+
     if cancel_button:
 
         if st.session_state.add_section > 0:
@@ -248,6 +244,39 @@ else:
             "Enter section content:",
             key="content" + str(i)
         )
+
+
+        section_words = len(section_content.split())
+        section_characters = len(section_content)
+
+        st.caption(
+            "Words: " + str(section_words)
+            + " | Characters: " + str(section_characters)
+        )
+
+
+    total_words = word_count
+    total_characters = character_count
+
+    for i in range(st.session_state.add_section):
+
+        section_text = st.session_state.get(
+            "content" + str(i), ""
+        )
+
+        total_words += len(section_text.split())
+        total_characters += len(section_text)
+
+
+    st.divider()
+
+    st.subheader("Document Statistics")
+
+    stat1, stat2, stat3 = st.columns(3)
+
+    stat1.metric("Total Words", total_words)
+    stat2.metric("Total Characters", total_characters)
+    stat3.metric("Sections", st.session_state.add_section)
 
 
     if save_button:
@@ -283,6 +312,7 @@ else:
 
 
     if submit_button:
+
         st.header(title)
         st.write(content)
 
