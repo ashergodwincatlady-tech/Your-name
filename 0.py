@@ -243,7 +243,7 @@ if not st.session_state.logged_in:
         confirm = st.text_input("Confirm your password:", type="password")
         if st.button("Register"):
             username = username.strip().upper()
-            if not username.isalnum() or len(username) > 50:
+            if not username.isalnum() or len(username) > 10:
                 st.warning("Use 1–50 letters and numbers.")
             elif valid_password(password, confirm):
                 with get_users_lock():
