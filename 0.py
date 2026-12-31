@@ -244,7 +244,7 @@ if not st.session_state.logged_in:
         if st.button("Register"):
             username = username.strip().upper()
             if not username.isalnum() or len(username) > 10:
-                st.warning("Use 1–50 letters and numbers.")
+                st.warning("Use 1–10 letters and numbers.")
             elif valid_password(password, confirm):
                 with get_users_lock():
                     users = load_users()
