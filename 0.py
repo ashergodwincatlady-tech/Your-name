@@ -18,7 +18,7 @@ import time
 st.set_page_config(
     page_title="PYNOTE",
     page_icon="logo.png.png",
-    layout="wide"
+    layout="centered"
 )
 
 with open("style.css", encoding="utf-8") as file:
