@@ -18,8 +18,14 @@ import time
 st.set_page_config(
     page_title="PYNOTE",
     page_icon="logo.png.png",
-    layout="centered"
+    layout="wide"
 )
+
+with open("style.css", encoding="utf-8") as file:
+    st.markdown(
+        f"<style>{file.read()}</style>",
+        unsafe_allow_html=True
+    )
 
 @st.cache_resource
 def get_users_lock():
