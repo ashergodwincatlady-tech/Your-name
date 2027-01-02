@@ -1,4 +1,3 @@
-
 import streamlit as st
 from datetime import datetime as dt
 import json
@@ -14,11 +13,10 @@ import tempfile
 import secrets
 import time
 
-
 st.set_page_config(
     page_title="PYNOTE",
     page_icon="logo.png.png",
-    layout="centered"
+    layout="wide" if st.session_state.get("logged_in", False) else "centered"
 )
 
 with open("style.css", encoding="utf-8") as file:
@@ -27,16 +25,13 @@ with open("style.css", encoding="utf-8") as file:
         unsafe_allow_html=True
     )
 
-
 @st.cache_resource
 def get_users_lock():
     return threading.Lock()
 
-
 @st.cache_resource
 def get_documents_lock():
     return threading.Lock()
-
 
 def save_json(filename, data):
 
@@ -60,7 +55,6 @@ def save_json(filename, data):
 
     os.replace(temporary_filename, filename)
 
-
 def load_users():
 
     if os.path.exists("users.json"):
@@ -73,11 +67,9 @@ def load_users():
 
     return {}
 
-
 def save_users(users):
 
     save_json("users.json", users)
-
 
 def clean_html(content):
 
@@ -116,7 +108,6 @@ def clean_html(content):
         strip=True
     )
 
-
 def convert_to_html(content, content_format):
 
     if content_format == "html":
@@ -125,7 +116,6 @@ def convert_to_html(content, content_format):
     return "<p>" + escape(content).replace(
         "\n", "<br>"
     ) + "</p>"
-
 
 def get_plain_text(content):
 
@@ -146,7 +136,6 @@ def get_plain_text(content):
 
     return soup.get_text().rstrip("\n")
 
-
 def count_text(content):
 
     plain_text = get_plain_text(content)
@@ -155,7 +144,6 @@ def count_text(content):
     character_count = len(plain_text)
 
     return word_count, character_count
-
 
 def rich_text_editor(label, key, initial_content):
 
@@ -186,7 +174,6 @@ def rich_text_editor(label, key, initial_content):
 
     return st.session_state[content_key]
 
-
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 
@@ -196,6 +183,9 @@ if "add_section" not in st.session_state:
 if "name" in st.query_params:
     del st.query_params["name"]
 
+# =====================================
+# REGISTRATION, LOGIN AND PASSWORD RESET
+# =====================================
 
 if not st.session_state.logged_in:
 
@@ -457,6 +447,9 @@ if not st.session_state.logged_in:
                             "Invalid username or recovery PIN."
                         )
 
+# =====================================
+# PYNOTE DASHBOARD
+# =====================================
 
 else:
 
@@ -464,15 +457,19 @@ else:
         "Welcome, " + st.session_state.name + "!"
     )
 
-    # ==============================
-    # NEW PYNOTE SIDEBAR
-    # ==============================
+    # =====================================
+    # IMPROVED SIDEBAR
+    # =====================================
 
     with st.sidebar:
 
-        st.image("logo.png.png", width=150)
+        st.image("logo.png.png", width=100)
 
-        st.button("＋ New Document")
+        st.button(
+            "＋ New Document",
+            use_container_width=True,
+            type="primary"
+        )
 
         search = st.text_input(
             "Search notes",
@@ -489,18 +486,26 @@ else:
 
         st.divider()
 
-        st.button("☆ Favourites")
+        st.button(
+            "☆ Favourites",
+            use_container_width=True
+        )
 
-        st.button("Recycle Bin")
+        st.button(
+            "Recycle Bin",
+            use_container_width=True
+        )
 
         st.divider()
 
-        st.button("Settings")
+        st.button(
+            "Settings",
+            use_container_width=True
+        )
 
-    # ==============================
-    # END OF SIDEBAR
-    # ==============================
-
+    # =====================================
+    # LIVE CLOCK
+    # =====================================
 
     @st.fragment(run_every=1)
     def clock():
@@ -514,13 +519,15 @@ else:
 
     clock()
 
+    # =====================================
+    # DOCUMENT STORAGE
+    # =====================================
 
     os.makedirs("documents", exist_ok=True)
 
     username = st.session_state.name
 
     filename = "documents/" + username + ".json"
-
 
     if "document_loaded" not in st.session_state:
 
@@ -582,12 +589,14 @@ else:
 
         st.session_state.document_loaded = True
 
+    # =====================================
+    # WRITING EDITOR
+    # =====================================
 
     title = st.text_input(
         "Give your notes a title:",
         key="main_title"
     )
-
 
     content = rich_text_editor(
         "Your notes:",
@@ -603,7 +612,6 @@ else:
 
     char_col.metric("Characters", character_count)
 
-
     col1, col2, col3, col4 = st.columns(4)
 
     add_button = col1.button("Add Section")
@@ -614,7 +622,6 @@ else:
 
     submit_button = col4.button("Submit")
 
-
     if add_button:
 
         st.session_state.saved_sections.append({
@@ -623,7 +630,6 @@ else:
         })
 
         st.session_state.add_section += 1
-
 
     if cancel_button:
 
@@ -646,13 +652,11 @@ else:
 
                 st.session_state.pop(key, None)
 
-
     sections = []
 
     total_words = word_count
 
     total_characters = character_count
-
 
     for i in range(st.session_state.add_section):
 
@@ -697,6 +701,9 @@ else:
 
         sections.append(section)
 
+    # =====================================
+    # DOCUMENT STATISTICS
+    # =====================================
 
     st.divider()
 
@@ -713,6 +720,9 @@ else:
         st.session_state.add_section
     )
 
+    # =====================================
+    # AUTOMATIC SAVING
+    # =====================================
 
     document = {
         "title": title,
@@ -720,7 +730,6 @@ else:
         "sections": sections,
         "format": "html"
     }
-
 
     if (
         document != st.session_state.previous_document
@@ -761,7 +770,6 @@ else:
                 "Unable to save your notes. Please try again."
             )
 
-
     if (
         st.session_state.last_saved
         and document == st.session_state.previous_document
@@ -772,6 +780,9 @@ else:
             + st.session_state.last_saved
         )
 
+    # =====================================
+    # DOCUMENT PREVIEW
+    # =====================================
 
     if submit_button:
 
@@ -795,6 +806,9 @@ else:
                 unsafe_allow_html=True
             )
 
+    # =====================================
+    # LOGOUT
+    # =====================================
 
     if st.button("Log Out"):
 
