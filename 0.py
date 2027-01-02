@@ -1,3 +1,4 @@
+
 import streamlit as st
 from datetime import datetime as dt
 import json
@@ -14,7 +15,6 @@ import secrets
 import time
 
 
-
 st.set_page_config(
     page_title="PYNOTE",
     page_icon="logo.png.png",
@@ -27,6 +27,7 @@ with open("style.css", encoding="utf-8") as file:
         unsafe_allow_html=True
     )
 
+
 @st.cache_resource
 def get_users_lock():
     return threading.Lock()
@@ -35,6 +36,7 @@ def get_users_lock():
 @st.cache_resource
 def get_documents_lock():
     return threading.Lock()
+
 
 def save_json(filename, data):
 
@@ -75,7 +77,6 @@ def load_users():
 def save_users(users):
 
     save_json("users.json", users)
-
 
 
 def clean_html(content):
@@ -186,8 +187,6 @@ def rich_text_editor(label, key, initial_content):
     return st.session_state[content_key]
 
 
-
-
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 
@@ -196,8 +195,6 @@ if "add_section" not in st.session_state:
 
 if "name" in st.query_params:
     del st.query_params["name"]
-
-
 
 
 if not st.session_state.logged_in:
@@ -209,8 +206,6 @@ if not st.session_state.logged_in:
         ["Log In", "Register", "Forgot Password"],
         horizontal=True
     )
-
-
 
     if option == "Register":
 
@@ -281,22 +276,31 @@ if not st.session_state.logged_in:
                             hashed_password.decode()
                         )
 
-                        pin = str(secrets.randbelow(10000)).zfill(4)
+                        pin = str(
+                            secrets.randbelow(10000)
+                        ).zfill(4)
+
                         users[username] = {
                             "password": users[username],
-                            "pin": bcrypt.hashpw(pin.encode(), bcrypt.gensalt()).decode(),
+                            "pin": bcrypt.hashpw(
+                                pin.encode(),
+                                bcrypt.gensalt()
+                            ).decode(),
                             "attempts": 0,
                             "locked_until": 0
                         }
 
                         save_users(users)
-                        st.info("Your private recovery PIN: " + pin + ". Save it somewhere safe.")
+
+                        st.info(
+                            "Your private recovery PIN: "
+                            + pin
+                            + ". Save it somewhere safe."
+                        )
 
                         st.success(
                             "Account created! You can now log in."
                         )
-
-
 
     elif option == "Log In":
 
@@ -326,7 +330,11 @@ if not st.session_state.logged_in:
 
                 if bcrypt.checkpw(
                     password.encode(),
-                    (users[username]["password"] if isinstance(users[username], dict) else users[username]).encode()
+                    (
+                        users[username]["password"]
+                        if isinstance(users[username], dict)
+                        else users[username]
+                    ).encode()
                 ):
 
                     st.session_state.name = username
@@ -347,41 +355,107 @@ if not st.session_state.logged_in:
                     "Invalid username or password."
                 )
 
-
     elif option == "Forgot Password":
+
         st.header("Reset Password")
-        username = st.text_input("Enter your username:")
-        pin = st.text_input("Enter your private PIN:", type="password", max_chars=4)
-        password = st.text_input("New password:", type="password")
-        confirm_password = st.text_input("Confirm new password:", type="password")
+
+        username = st.text_input(
+            "Enter your username:"
+        )
+
+        pin = st.text_input(
+            "Enter your private PIN:",
+            type="password",
+            max_chars=4
+        )
+
+        password = st.text_input(
+            "New password:",
+            type="password"
+        )
+
+        confirm_password = st.text_input(
+            "Confirm new password:",
+            type="password"
+        )
 
         if st.button("Reset Password"):
+
             username = username.strip().upper()
+
             if len(password) < 8 or len(password.encode()) > 72:
-                st.warning("Use at least 8 characters and no more than 72 bytes.")
+
+                st.warning(
+                    "Use at least 8 characters and no more than 72 bytes."
+                )
+
             elif password != confirm_password:
+
                 st.warning("Passwords do not match.")
+
             else:
+
                 with get_users_lock():
+
                     users = load_users()
+
                     record = users.get(username)
+
                     if not isinstance(record, dict) or not record.get("pin"):
-                        st.error("Invalid username or recovery PIN.")
+
+                        st.error(
+                            "Invalid username or recovery PIN."
+                        )
+
                     elif time.time() < record.get("locked_until", 0):
-                        st.error("Too many attempts. Try again in 30 minutes.")
-                    elif len(pin) == 4 and pin.isascii() and pin.isdigit() and bcrypt.checkpw(pin.encode(), record["pin"].encode()):
-                        record["password"] = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+
+                        st.error(
+                            "Too many attempts. Try again in 30 minutes."
+                        )
+
+                    elif (
+                        len(pin) == 4
+                        and pin.isascii()
+                        and pin.isdigit()
+                        and bcrypt.checkpw(
+                            pin.encode(),
+                            record["pin"].encode()
+                        )
+                    ):
+
+                        record["password"] = bcrypt.hashpw(
+                            password.encode(),
+                            bcrypt.gensalt()
+                        ).decode()
+
                         record["attempts"] = 0
                         record["locked_until"] = 0
+
                         save_users(users)
-                        st.success("Password changed! You can now log in.")
+
+                        st.success(
+                            "Password changed! You can now log in."
+                        )
+
                     else:
-                        record["attempts"] = record.get("attempts", 0) + 1
+
+                        record["attempts"] = (
+                            record.get("attempts", 0) + 1
+                        )
+
                         if record["attempts"] >= 5:
-                            record["locked_until"] = time.time() + 1800
+
+                            record["locked_until"] = (
+                                time.time() + 1800
+                            )
+
                             record["attempts"] = 0
+
                         save_users(users)
-                        st.error("Invalid username or recovery PIN.")
+
+                        st.error(
+                            "Invalid username or recovery PIN."
+                        )
 
 
 else:
@@ -390,6 +464,42 @@ else:
         "Welcome, " + st.session_state.name + "!"
     )
 
+    # ==============================
+    # NEW PYNOTE SIDEBAR
+    # ==============================
+
+    with st.sidebar:
+
+        st.image("logo.png.png", width=150)
+
+        st.button("＋ New Document")
+
+        search = st.text_input(
+            "Search notes",
+            placeholder="Search documents..."
+        )
+
+        st.divider()
+
+        st.subheader("My Documents")
+
+        st.caption(
+            "Your documents will appear here."
+        )
+
+        st.divider()
+
+        st.button("☆ Favourites")
+
+        st.button("Recycle Bin")
+
+        st.divider()
+
+        st.button("Settings")
+
+    # ==============================
+    # END OF SIDEBAR
+    # ==============================
 
 
     @st.fragment(run_every=1)
@@ -405,13 +515,11 @@ else:
     clock()
 
 
-
     os.makedirs("documents", exist_ok=True)
 
     username = st.session_state.name
 
     filename = "documents/" + username + ".json"
-
 
 
     if "document_loaded" not in st.session_state:
@@ -430,7 +538,6 @@ else:
 
                     document = json.load(file)
 
-
         saved_title = document.get("title", "")
 
         saved_content = document.get("content", "")
@@ -440,7 +547,6 @@ else:
         content_format = document.get(
             "format", "plain"
         )
-
 
         st.session_state.main_title = saved_title
 
@@ -461,7 +567,6 @@ else:
 
         st.session_state.previous_document = None
 
-
         for section in saved_sections:
 
             st.session_state.saved_sections.append({
@@ -475,11 +580,8 @@ else:
 
             })
 
-
         st.session_state.document_loaded = True
 
-
-    
 
     title = st.text_input(
         "Give your notes a title:",
@@ -501,6 +603,7 @@ else:
 
     char_col.metric("Characters", character_count)
 
+
     col1, col2, col3, col4 = st.columns(4)
 
     add_button = col1.button("Add Section")
@@ -511,6 +614,7 @@ else:
 
     submit_button = col4.button("Submit")
 
+
     if add_button:
 
         st.session_state.saved_sections.append({
@@ -519,7 +623,6 @@ else:
         })
 
         st.session_state.add_section += 1
-
 
 
     if cancel_button:
@@ -561,21 +664,17 @@ else:
             st.session_state.saved_sections[i]
         )
 
-
         section_title = st.text_input(
             "Enter section title:",
             value=saved_section["title"],
             key="title" + str(i)
         )
 
-
         section_content = rich_text_editor(
             "Enter section content:",
             "editor" + str(i),
             saved_section["content"]
         )
-
-
 
         section_words, section_characters = count_text(
             section_content
@@ -587,12 +686,9 @@ else:
             + str(section_characters)
         )
 
-
-
         total_words += section_words
 
         total_characters += section_characters
-
 
         section = {
             "title": section_title,
@@ -618,7 +714,6 @@ else:
     )
 
 
- 
     document = {
         "title": title,
         "content": content,
@@ -667,7 +762,6 @@ else:
             )
 
 
-
     if (
         st.session_state.last_saved
         and document == st.session_state.previous_document
@@ -700,6 +794,7 @@ else:
                 clean_html(section["content"]),
                 unsafe_allow_html=True
             )
+
 
     if st.button("Log Out"):
 
